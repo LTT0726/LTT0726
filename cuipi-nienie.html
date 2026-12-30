@@ -231,12 +231,12 @@ const fill = (c, col) => { c.fillStyle = col; c.fill(); };
 const CHARS = [
   { id: 'onigiri', name: '海苔饭团', need: 0, bg: ['#fbf7e8', '#e6efcf'],
     shape: [rpoly([[-0.62, 0.5], [0.62, 0.5], [0, -0.72]], 0.3)],
-    shell: ['#62866a', '#3f5f48', '#29402f'], rim: '#a9c4ad', dark: true,
-    inner: ['#ffffff', '#fff7e8', '#ead9bb'], face: { y: -0.04, s: 0.9, ink: ['#fff8e6', '#5b3a29'] },
+    shell: ['#ffffff', '#edf4e6', '#c6d9c0'], rim: '#ffffff', line: ['rgba(104,132,108,.5)', 0.03],
+    inner: ['#ffffff', '#fffaf0', '#e8dbc0'], face: { y: -0.06, s: 0.9, ink: ['#5b3a29', '#5b3a29'] },
     deco(c, L) {
-      if (L) return;
-      for (const [x, y, r] of [[-0.42, -0.2, 0.4], [0.44, -0.12, -0.5], [-0.6, 0.36, 0.9], [0.6, 0.32, -0.8], [-0.18, -0.5, 0.2], [0.22, -0.46, -0.3], [0.02, -0.72, 1.2]]) { mblob(c, x, y, 0.05, 0.022, r); fill(c, 'rgba(205,180,135,.55)'); }
-      mline(c, [[-0.3, 0.3], [0.3, 0.3], [0.3, 0.95], [-0.3, 0.95]], true); fill(c, '#2f3b33');
+      for (const [x, y, r] of [[-0.5, -0.12, 0.4], [0.52, -0.08, -0.5], [-0.66, 0.32, 0.9], [0.66, 0.3, -0.8], [-0.24, -0.52, 0.2], [0.26, -0.48, -0.3], [0.02, -0.76, 1.2], [-0.43, 0.15, 1.0], [0.45, 0.13, -1.0], [-0.5, 0.52, 0.2], [0.5, 0.5, -0.2], [0.02, -0.4, 1.4]]) { mblob(c, x, y, 0.05, 0.022, r); fill(c, L ? 'rgba(160,150,120,.14)' : 'rgba(198,172,126,.6)'); }
+      mrect(c, -0.32, 0.26, 0.32, 1.02, 0.07); fill(c, L ? '#4a6b55' : '#2a3a30');   // 海苔：隔着蜡壳看是灰绿，掰开是深色
+      if (L) { mline(c, [[-0.25, 0.31], [0.25, 0.31]]); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 0.022; c.lineCap = 'round'; c.stroke(); }
     } },
   { id: 'pudding', name: '焦糖布丁', need: 0, bg: ['#fff6dc', '#ffe2a8'],
     shape: [rpoly([[-0.66, 0.42], [0.66, 0.42], [0.36, -0.5], [-0.36, -0.5]], 0.2)],
@@ -397,6 +397,13 @@ function mblob(c, x, y, rx, ry, rot) {  // 小椭圆团（随形变）
   const n = 10, co = Math.cos(rot || 0), si = Math.sin(rot || 0), pts = [];
   for (let i = 0; i < n; i++) { const a = (i / n) * TAU, px = Math.cos(a) * rx, py = Math.sin(a) * ry; pts.push([x + px * co - py * si, y + px * si + py * co]); }
   msmooth(c, pts, true);
+}
+function mrect(c, x0, y0, x1, y1, r) {  // 圆角矩形（随形变）
+  const pts = [];
+  for (const [cx, cy, a0] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]]) {
+    for (let i = 0; i <= 4; i++) { const a = ((a0 + i * 22.5) * Math.PI) / 180; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  }
+  mline(c, pts, true);
 }
 
 /* ============ 表情 ============ */
@@ -754,6 +761,7 @@ function drawBody(c, L) {
   const g = c.createRadialGradient(-0.35, -0.45, 0.1, 0, 0.1, 1.55);
   g.addColorStop(0, cols[0]); g.addColorStop(0.55, cols[1]); g.addColorStop(1, cols[2]);
   c.fillStyle = g; c.fill();
+  if (L && ch.line) { c.lineWidth = ch.line[1]; c.strokeStyle = ch.line[0]; c.stroke(); }   // 浅色脆壳描一圈细边
   if (!L) { c.lineWidth = 0.035; c.strokeStyle = 'rgba(140,80,35,.2)'; c.stroke(); }   // 软芯描一圈淡边，浅色背景上也看得清
   c.save(); c.clip();
   if (ch.deco) ch.deco(c, L, time);
